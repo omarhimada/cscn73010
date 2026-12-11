@@ -677,7 +677,7 @@
           },
           {
             topic: 'Feedback Loop Economics',
-            question: 'A team’s pull-request pipeline takes 32 minutes because it runs full end-to-end browser suites and heavy load tests on every single commit. Developers start batching larger changes and context-switching to other tasks before seeing results. How should the team redesign their pipeline?',
+            question: 'A team’s pull-request pipeline takes 24 minutes because it runs full end-to-end browser suites and heavy load tests on every single commit. Developers start batching larger changes and context-switching to other tasks before seeing results. How should the team redesign their pipeline?',
             options: [
               'Remove automated testing from pull requests and run all tests manually once per sprint.',
               'Keep fast, deterministic checks (linting, compilation, unit tests) in a sub-3-minute commit stage, and move slower end-to-end and performance suites to post-merge acceptance stages.',
@@ -689,7 +689,7 @@
           },
           {
             topic: 'Value Stream Thinking',
-            question: 'When mapping the end-to-end delivery value stream from feature conception to customer release, a team discovers that actual engineering and testing effort takes 12 days, while total elapsed lead time is 9 weeks due to environment approval queues, manual handoffs, and rework from late-discovered defects. What does Value Stream thinking classify those 7+ weeks of waiting and rework as?',
+            question: 'When mapping the end-to-end delivery value stream from feature conception to customer release, a team discovers that actual engineering and testing effort takes 17 days, while total elapsed lead time is 9 weeks due to environment approval queues, manual handoffs, and rework from late-discovered defects. What does Value Stream thinking classify those 7+ weeks of waiting and rework as?',
             options: [
               'Necessary governance buffer that increases software reliability.',
               'Non-value-added waste (lead-time delay and repeat work) that automation and self-service pipelines aim to eliminate.',
@@ -701,7 +701,7 @@
           },
           {
             topic: 'Diagnosing Missing CI Ingredients',
-            question: 'Every developer on a 12-person team pushes code to a shared Git repository daily, but builds frequently succeed on one engineer’s laptop while failing on another’s due to undocumented local SDK versions and manual IDE settings. Which foundational CI practice is missing?',
+            question: 'Every developer on a 17-person team pushes code to a shared Git repository daily, but builds frequently succeed on one engineer’s laptop while failing on another’s due to undocumented local SDK versions and manual IDE settings. Which foundational CI practice is missing?',
             options: [
               'Blue-Green production routing.',
               'Scripted, reproducible builds executed outside personal IDEs inside clean, standardized environments.',
