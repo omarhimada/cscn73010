@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Release Engineering — Practice Arena</title>
+  <!-- Load Tailwind CSS -->
+  <script src="tailwindcss.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp engineering & gamification icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       3D CSS3 TACTILE BUTTONS, PERSPECTIVE CARDS & GAMIFIED ANIMATIONS
+       ========================================================================== */
+    :root {
+      --perspective-depth: 1000px;
+    }
+
+    body {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* 3D Pushable Button System */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px) !important;
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: translateY(2px);
+    }
+
+    /* Indigo 3D Button */
+    .btn-3d-indigo {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid #4338ca;
+      box-shadow: 0 5px 0 #3730a3, 0 8px 16px rgba(79, 70, 229, 0.25);
+    }
+    .btn-3d-indigo:hover:not(:disabled) {
+      box-shadow: 0 7px 0 #3730a3, 0 12px 20px rgba(79, 70, 229, 0.32);
+    }
+    .btn-3d-indigo:active:not(:disabled) {
+      box-shadow: 0 1px 0 #3730a3, 0 3px 6px rgba(79, 70, 229, 0.2);
+    }
+
+    /* Emerald 3D Button */
+    .btn-3d-emerald {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid #047857;
+      box-shadow: 0 5px 0 #065f46, 0 8px 16px rgba(16, 185, 129, 0.25);
+    }
+    .btn-3d-emerald:hover:not(:disabled) {
+      box-shadow: 0 7px 0 #065f46, 0 12px 20px rgba(16, 185, 129, 0.32);
+    }
+    .btn-3d-emerald:active:not(:disabled) {
+      box-shadow: 0 1px 0 #065f46, 0 3px 6px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Amber 3D Button */
+    .btn-3d-amber {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border: 1px solid #b45309;
+      box-shadow: 0 5px 0 #92400e, 0 8px 16px rgba(245, 158, 11, 0.25);
+    }
+    .btn-3d-amber:hover:not(:disabled) {
+      box-shadow: 0 7px 0 #92400e, 0 12px 20px rgba(245, 158, 11, 0.32);
+    }
+    .btn-3d-amber:active:not(:disabled) {
+      box-shadow: 0 1px 0 #92400e, 0 3px 6px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Slate / Neutral Light 3D Button */
+    .btn-3d-slate {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8, 0 6px 12px rgba(15, 23, 42, 0.08);
+    }
+    .btn-3d-slate:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 6px 0 #94a3b8, 0 10px 16px rgba(15, 23, 42, 0.12);
+    }
+    .btn-3d-slate:active:not(:disabled) {
+      box-shadow: 0 1px 0 #94a3b8, 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 3D Option Card Button */
+    .option-3d {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.14s ease,
+                  border-color 0.15s ease,
+                  background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .option-3d:hover {
+      transform: translateY(-2px);
+      border-color: #818cf8;
+      box-shadow: 0 6px 0 #a5b4fc, 0 10px 20px rgba(99, 102, 241, 0.12);
+    }
+
+    .option-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #94a3b8;
+    }
+
+    .option-3d.selected {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      box-shadow: 0 5px 0 #4338ca, 0 10px 22px rgba(79, 70, 229, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* 3D Quiz Hub Cards — Clean 3D Extrusion Lift without CSS 3D Plane Hit-Box Clipping */
+    .hub-card-perspective {
+      position: relative;
+    }
+
+    .hub-card-3d {
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s ease;
+      box-shadow: 0 8px 0 #e2e8f0, 0 16px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .hub-card-3d:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 0 #cbd5e1, 0 24px 44px rgba(79, 70, 229, 0.12);
+    }
+
+    .hub-card-3d .btn-3d {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+    }
+
+    /* 3D Badge Spin / Pop Animation */
+    @keyframes badgeFlipIn {
+      0% {
+        opacity: 0;
+        transform: perspective(600px) rotateY(-90deg) scale(0.8);
+      }
+      60% {
+        opacity: 1;
+        transform: perspective(600px) rotateY(15deg) scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(600px) rotateY(0deg) scale(1);
+      }
+    }
+
+    .animate-badge-3d {
+      animation: badgeFlipIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slide-up {
+      animation: slideUpFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Confetti Canvas Overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ========================================================================
+       TOP GAMIFIED NAVIGATION & TELEMETRY BAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Home Trigger -->
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-code-branch text-lg"></i>
+        </div>
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-indigo-600">Software Quality Lab</span>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Build &amp; Release Arena</h1>
+        </div>
+      </button>
+
+      <!-- Gamification Telemetry Pill Strip -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <!-- Rank & XP Progress -->
+        <div class="hidden md:flex items-center gap-3 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-1.5">
+          <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-sm font-bold">
+            <i id="rank-icon" class="fa-solid fa-helmet-safety"></i>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-3 text-xs font-bold">
+              <span id="rank-label" class="text-slate-800">Junior Builder</span>
+              <span class="text-indigo-600 font-mono"><span id="xp-count">0</span> XP</span>
+            </div>
+            <div class="w-32 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div id="xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile XP Pill -->
+        <div class="flex md:hidden items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-700 px-3 py-1.5 rounded-xl text-xs font-bold font-mono">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <span id="xp-count-mobile">0</span> XP
+        </div>
+
+        <!-- Sound Toggle 3D Button -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="Toggle Sound Effects"
+          class="btn-3d btn-3d-slate rounded-xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center gap-2">
+          <i id="sound-icon" class="fa-solid fa-volume-high text-indigo-600"></i>
+          <span id="sound-label" class="hidden sm:inline">SFX On</span>
+        </button>
+
+        <!-- Hub Button (visible during quiz/review) -->
+        <button id="header-hub-btn" onclick="goHome()"
+          class="hidden btn-3d btn-3d-slate rounded-xl px-3 py-2 text-xs sm:text-sm font-bold items-center gap-1.5">
+          <i class="fa-solid fa-grid-2 text-slate-600"></i>
+          <span>Modules</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN VIEWPORT CONTAINER
+       ======================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ======================================================================
+         VIEW 1: MAIN HUB / QUIZ VARIATION SELECTOR
+         ====================================================================== -->
+    <section id="view-hub" class="animate-slide-up space-y-8">
+      <!-- Hero Banner -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-56 h-56 bg-indigo-50 rounded-full pointer-events-none"></div>
+        <div class="absolute right-24 -bottom-16 w-40 h-40 bg-emerald-50 rounded-full pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold mb-4">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Interactive Scenario Mastery • 3 Distinct Practice Tracks</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight mb-3">
+            Master Continuous Delivery, Pipeline Anatomy &amp; Release Quality
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Test your architectural judgment against 30 realistic software engineering scenarios across three specialized practice tracks. Earn XP, maintain answer streaks, unlock engineering badges, and inspect detailed explanations for every decision.
+          </p>
+        </div>
+
+        <!-- Unlocked Badges Strip -->
+        <div class="relative z-10 mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Earned Badges:</span>
+            <div id="badge-rack" class="flex flex-wrap items-center gap-2.5">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+          <button onclick="resetProgressModal()" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition-colors">
+            <i class="fa-solid fa-rotate-left mr-1"></i>Reset Progress
+          </button>
+        </div>
+      </div>
+
+      <!-- Three Quiz Variation Cards -->
+      <div id="quiz-cards-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: ACTIVE QUIZ ARENA
+         ====================================================================== -->
+    <section id="view-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+      <!-- Top Quiz Status Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <span id="quiz-track-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Track 1</span>
+            <h2 id="quiz-active-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Foundations &amp; Continuous Integration</h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <!-- Answered Counter -->
+            <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700">
+              Answered: <span id="answered-count" class="text-indigo-600 font-mono">0</span>/10
+            </div>
+            <!-- Question Number Pill -->
+            <div class="bg-indigo-600 text-white rounded-xl px-3.5 py-1.5 text-xs font-extrabold font-mono shadow-sm">
+              Q<span id="current-q-num">1</span> / 10
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <!-- Quick Question Navigator Dots -->
+        <div id="question-nav-dots" class="flex flex-wrap items-center justify-center gap-1.5 mt-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Scenario Question Card -->
+      <div id="question-card-container" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm animate-slide-up">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600" id="question-topic-tag">Scenario</span>
+        </div>
+
+        <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-6">
+          <!-- Question scenario text -->
+        </h3>
+
+        <!-- Multiple Choice Options (4 Tactile 3D Cards) -->
+        <div id="options-container" class="space-y-3.5">
+          <!-- Options injected via JS -->
+        </div>
+      </div>
+
+      <!-- Bottom Action Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <button id="prev-btn" onclick="prevQuestion()" class="btn-3d btn-3d-slate rounded-xl px-5 py-3 text-sm font-bold gap-2">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Previous</span>
+        </button>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <button id="next-btn" onclick="nextQuestion()" class="btn-3d btn-3d-indigo rounded-xl px-6 py-3 text-sm font-bold gap-2">
+            <span>Next Question</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <button id="submit-quiz-btn" onclick="attemptSubmitQuiz()" class="btn-3d btn-3d-emerald rounded-xl px-6 py-3 text-sm font-extrabold gap-2">
+            <i class="fa-solid fa-check-double"></i>
+            <span>Submit Quiz</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: POST-SUBMISSION SCORE & EXPLANATION REVIEW
+         ====================================================================== -->
+    <section id="view-results" class="hidden max-w-4xl mx-auto space-y-8 animate-slide-up">
+      <!-- Score & Gamification Summary Hero -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-center relative overflow-hidden">
+        <div id="result-badge-container" class="inline-flex flex-col items-center justify-center mb-4 animate-badge-3d">
+          <div id="result-medal" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-4xl shadow-lg mb-2">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <span id="result-tier-tag" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+            Release Master
+          </span>
+        </div>
+
+        <h2 id="result-headline" class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+          Outstanding Engineering Judgment!
+        </h2>
+        <p id="result-subtext" class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-6">
+          You demonstrated strong command of build and release concepts. Review the detailed breakdown below to reinforce every topic.
+        </p>
+
+        <!-- Telemetry Stats Row -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mb-7">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold text-slate-400 uppercase">Score</span>
+            <span id="result-score-fraction" class="text-xl sm:text-2xl font-black text-slate-900 font-mono">8/10</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold text-emerald-600 uppercase">Accuracy</span>
+            <span id="result-percentage" class="text-xl sm:text-2xl font-black text-emerald-700 font-mono">80%</span>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200/80 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold text-indigo-600 uppercase">XP Earned</span>
+            <span id="result-xp-earned" class="text-xl sm:text-2xl font-black text-indigo-700 font-mono">+240</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3.5">
+          <button onclick="retryCurrentQuiz()" class="btn-3d btn-3d-indigo rounded-xl px-6 py-3 text-sm font-bold gap-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>Retake This Quiz</span>
+          </button>
+          <button onclick="goHome()" class="btn-3d btn-3d-slate rounded-xl px-6 py-3 text-sm font-bold gap-2">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Try Another Variation</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Question-by-Question Review -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+            <i class="fa-solid fa-magnifying-glass-chart text-indigo-600 mr-2"></i>
+            Detailed Answer Breakdown &amp; Explanations
+          </h3>
+          <span class="text-xs font-semibold text-slate-500">10 Scenarios Reviewed</span>
+        </div>
+
+        <div id="review-list" class="space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       CUSTOM MODAL DIALOG (Replaces alert() / confirm())
+       ======================================================================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-slide-up">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
+        <i id="modal-icon" class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="modal-title" class="text-xl font-extrabold text-slate-900 mb-2">Unanswered Questions</h3>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+        You still have unanswered questions. Are you sure you want to submit now?
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="modal-cancel-btn" onclick="closeModal()" class="btn-3d btn-3d-slate rounded-xl px-4 py-2.5 text-sm font-bold">
+          Keep Practicing
+        </button>
+        <button id="modal-confirm-btn" class="btn-3d btn-3d-emerald rounded-xl px-5 py-2.5 text-sm font-bold">
+          Submit Anyway
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Software Quality Engineering • Build, Release, CI/CD &amp; Verification Practice Module</span>
+      <span>Built with HTML5, Tailwind CSS, 3D CSS3 &amp; Web Audio API</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC, SCENARIO QUESTION BANK & WEB AUDIO ENGINE
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. SYNTHESIZED WEB AUDIO SOUND EFFECTS ENGINE (Zero external MP3s)
+       ======================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, volume = 0.14) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + startTimeOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // Crisp tactile mechanical switch click
+      click() {
+        this.playTone(520, 'triangle', 0.06, 0, 0.12);
+        this.playTone(880, 'sine', 0.04, 0.015, 0.08);
+      }
+
+      // Option selection pop
+      select() {
+        this.playTone(440, 'sine', 0.08, 0, 0.12);
+        this.playTone(660, 'triangle', 0.09, 0.03, 0.1);
+      }
+
+      // Navigation whoosh/tick
+      nav() {
+        this.playTone(360, 'sine', 0.06, 0, 0.08);
+      }
+
+      // Victory fanfare arpeggio for high score
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.28, idx * 0.09, 0.16);
+        });
+      }
+
+      // Gentle completion chime for moderate score
+      complete() {
+        this.playTone(440, 'sine', 0.2, 0, 0.13);
+        this.playTone(554.37, 'sine', 0.28, 0.1, 0.13);
+      }
+
+      // Low warning / alert thud
+      warn() {
+        this.playTone(190, 'sawtooth', 0.18, 0, 0.1);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    function toggleSound() {
+      sfx.muted = !sfx.muted;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (sfx.muted) {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = 'Muted';
+      } else {
+        sfx.click();
+        icon.className = 'fa-solid fa-volume-high text-indigo-600';
+        label.textContent = 'SFX On';
+      }
+    }
+
+    /* ========================================================================
+       2. THREE DISTINCT SCENARIO-BASED QUIZ VARIATIONS (30 UNIQUE QUESTIONS)
+       ======================================================================== */
+    const QUIZ_DATA = [
+      {
+        id: 'quiz-1',
+        trackLabel: 'Variation 01 • Foundations & CI',
+        title: 'Continuous Integration & Delivery Foundations',
+        badgeName: 'CI Pioneer',
+        badgeIcon: 'fa-infinity',
+        accent: 'indigo',
+        difficulty: 'Core Concepts',
+        description: 'Scenario challenges on CI vs. Continuous Delivery vs. Deployment, release antipatterns, feedback loops, broken-build governance, and value stream optimization.',
+        questions: [
+          {
+            topic: 'CI vs. Delivery vs. Deployment',
+            question: 'A fintech engineering team merges small pull requests into the mainline branch several times daily. Every merge automatically compiles the service, executes unit and integration suites, runs security checks, and packages a signed container image stored in a registry. A release manager then clicks a button on Tuesday mornings to push the verified package to production. Which practice best describes this workflow?',
+            options: [
+              'Continuous Integration only, because production releases still happen on a fixed weekly schedule.',
+              'Continuous Delivery, because every mainline change produces a verified, release-ready artifact while production release remains a deliberate business decision.',
+              'Continuous Deployment, because the artifact is automatically built and stored without manual intervention.',
+              'Manual Release Engineering, because human approval is present at the final production boundary.'
+            ],
+            correct: 1,
+            explanation: 'Continuous Delivery extends Continuous Integration by ensuring the software is always in a deployable state with a verified release candidate produced automatically on every change, while leaving the final production promotion as an intentional human/business decision. Continuous Deployment would automatically push every passing build straight to production without human approval.'
+          },
+          {
+            topic: 'Broken Build Policy',
+            question: 'At 10:15 AM, a commit breaks the mainline build due to a failing unit test. Twenty minutes later, another developer asks to merge an unrelated UI styling fix, arguing it cannot possibly worsen the failure. According to sound Continuous Integration discipline, how should the team respond?',
+            options: [
+              'Allow the unrelated merge so feature velocity is not blocked while the original author investigates.',
+              'Freeze new merges to mainline, prioritize restoring the build to green immediately, or revert the offending commit if the fix cannot be completed quickly.',
+              'Temporarily disable the failing test check in the pipeline configuration so both changes can proceed to staging.',
+              'Create a separate long-lived branch for all afternoon commits until the mainline is repaired next week.'
+            ],
+            correct: 1,
+            explanation: 'When the mainline is red, halting new merges prevents compounding errors and preserves the ability to isolate which commit caused a problem. The team treats fixing or reverting the breaking change as top priority so a known-good baseline is rapidly restored.'
+          },
+          {
+            topic: 'Release Antipatterns',
+            question: 'An enterprise software team develops features for four months on isolated branches before merging them together two weeks prior to launch, deploying for the first time onto a production-like staging cluster during that final window. They discover severe database lock contention and memory exhaustion that force a six-week delay. Which release antipattern primarily caused this crisis?',
+            options: [
+              'Over-reliance on automated smoke tests during early commits.',
+              'Waiting until the end of the lifecycle to integrate changes and test in production-like environments.',
+              'Promoting immutable binaries instead of recompiling in each environment.',
+              'Enforcing strict version pinning on third-party libraries.'
+            ],
+            correct: 1,
+            explanation: 'Deferring integration and production-like environment testing until late in the project creates a "reality wall" where architectural, data, and capacity defects accumulate invisibly. Bringing painful integration and realistic testing forward exposes problems while changes are small and easy to diagnose.'
+          },
+          {
+            topic: 'False-Green Pipelines',
+            question: 'During a post-incident audit, engineers notice that a failing linter and several broken unit tests were logged in the CI console output, yet the pipeline status badge remained green and allowed the pull request to merge. What is the root cause of this failure mode?',
+            options: [
+              'The CI server ran tests in parallel rather than sequentially.',
+              'The workflow steps masked non-zero exit codes (such as ignoring errors or forcing success), preventing failure propagation.',
+              'The artifact repository purged older build logs before the merge completed.',
+              'The version control system was configured for trunk-based development.'
+            ],
+            correct: 1,
+            explanation: 'A green pipeline badge is only trustworthy when critical verification steps propagate non-zero exit codes to halt the job. Swallowing errors (e.g., appending fallback true commands or enabling continue-on-error on mandatory checks) creates dangerous false confidence.'
+          },
+          {
+            topic: 'Feedback Loop Economics',
+            question: 'A team’s pull-request pipeline takes 32 minutes because it runs full end-to-end browser suites and heavy load tests on every single commit. Developers start batching larger changes and context-switching to other tasks before seeing results. How should the team redesign their pipeline?',
+            options: [
+              'Remove automated testing from pull requests and run all tests manually once per sprint.',
+              'Keep fast, deterministic checks (linting, compilation, unit tests) in a sub-3-minute commit stage, and move slower end-to-end and performance suites to post-merge acceptance stages.',
+              'Run tests only when a developer explicitly tags a commit as a release candidate.',
+              'Increase the timeout threshold on the CI runners so developers do not see timeout warnings.'
+            ],
+            correct: 1,
+            explanation: 'Fast feedback (ideally under a few minutes) keeps context fresh so developers can fix defects immediately. Slow, resource-intensive tests still belong in the pipeline, but should execute asynchronously in subsequent acceptance or scheduled stages after the fast commit gate passes.'
+          },
+          {
+            topic: 'Value Stream Thinking',
+            question: 'When mapping the end-to-end delivery value stream from feature conception to customer release, a team discovers that actual engineering and testing effort takes 12 days, while total elapsed lead time is 9 weeks due to environment approval queues, manual handoffs, and rework from late-discovered defects. What does Value Stream thinking classify those 7+ weeks of waiting and rework as?',
+            options: [
+              'Necessary governance buffer that increases software reliability.',
+              'Non-value-added waste (lead-time delay and repeat work) that automation and self-service pipelines aim to eliminate.',
+              'Value-added verification time that guarantees compliance.',
+              'Technical debt that should be tracked exclusively in static analysis tools.'
+            ],
+            correct: 1,
+            explanation: 'In value stream mapping, activities that prove fitness for purpose and deliver rapid feedback add value, whereas time spent waiting in queues, manual handoffs, and redoing defective work represent non-value-added waste that inflates cycle time.'
+          },
+          {
+            topic: 'Diagnosing Missing CI Ingredients',
+            question: 'Every developer on a 12-person team pushes code to a shared Git repository daily, but builds frequently succeed on one engineer’s laptop while failing on another’s due to undocumented local SDK versions and manual IDE settings. Which foundational CI practice is missing?',
+            options: [
+              'Blue-Green production routing.',
+              'Scripted, reproducible builds executed outside personal IDEs inside clean, standardized environments.',
+              'Canary traffic splitting for power users.',
+              'Longevity memory-leak testing.'
+            ],
+            correct: 1,
+            explanation: 'Relying on individual IDE configurations introduces hidden local dependencies. Automated builds must be driven by version-controlled scripts running from a clean, known-good environment state so results are consistent across all machines.'
+          },
+          {
+            topic: 'Integration Testing Scope',
+            question: 'A junior engineer writes a test verifying that an OrderProcessor class properly serializes an order and persists it via the internal DatabaseRepository module using an in-memory test database. Another engineer argues this is an end-to-end acceptance test. How is this test accurately classified?',
+            options: [
+              'A unit test, because it involves only classes written in the same programming language.',
+              'A component/integration test, because it verifies that internal software modules interact properly across their interfaces.',
+              'A capacity test, because it measures database transaction throughput.',
+              'A manual exploratory test, because it touches persistent storage.'
+            ],
+            correct: 1,
+            explanation: 'Unit tests exercise individual functions/methods in isolation, whereas component/integration tests verify that multiple internal modules collaborate correctly across their interfaces. Acceptance tests validate complete user-facing business workflows in a running system.'
+          },
+          {
+            topic: 'Capability Maturity Progression',
+            question: 'An organization currently relies on manual compilation on senior developers’ workstations, ad-hoc manual testing after coding finishes, and unversioned database scripts applied by hand during infrequent, stressful releases. In a delivery capability maturity model, what characterizes this baseline state?',
+            options: [
+              'Optimizing maturity, where teams focus on continuous cycle-time improvement.',
+              'Quantitatively managed maturity, where metrics proactively govern releases.',
+              'Regressive / ad-hoc maturity, characterized by unrepeatable manual processes, reactive firefighting, and lack of artifact or environment control.',
+              'Consistent maturity, where automated push-button deployments are standardized across all environments.'
+            ],
+            correct: 2,
+            explanation: 'At the lowest (regressive) maturity level, build, test, data migration, and deployment processes are manual, unversioned, and unrepeatable, leading to infrequent and high-risk releases. Moving up requires version-controlling all assets and automating repeatable verification.'
+          },
+          {
+            topic: 'Risk Assessment Prioritization',
+            question: 'A team relies on an undocumented workaround in an operating-system network driver to translate industrial telemetry packets. If an OS vendor security update patches that behavior, the product will completely stop functioning. Although the update is not guaranteed this quarter, leadership evaluates it as Moderate Probability and Terminal Impact. Why is a centralized Probability × Impact framework essential here?',
+            options: [
+              'It eliminates the need to write automated tests for network communication.',
+              'It allows leadership across teams to consistently prioritize high-consequence threats and justify engineering investment before a catastrophic outage occurs.',
+              'It guarantees that external vendors will never change their underlying drivers.',
+              'It shifts operational responsibility entirely onto end customers.'
+            ],
+            correct: 1,
+            explanation: 'Standardizing risk ratings using Probability and Impact across the organization prevents isolated teams from using incompatible scales and gives leadership objective evidence to prioritize mitigation work on critical threats.'
+          }
+        ]
+      },
+      {
+        id: 'quiz-2',
+        trackLabel: 'Variation 02 • Pipeline Anatomy & Config',
+        title: 'Pipeline Architecture, Builds & Configuration',
+        badgeName: 'Pipeline Architect',
+        badgeIcon: 'fa-cubes-stacked',
+        accent: 'sky',
+        difficulty: 'Applied Engineering',
+        description: 'Deep-dive scenarios on build-once artifact promotion, commit vs. acceptance stages, incremental vs. task builds, dependency pinning, secrets, drift, and safe schema migrations.',
+        questions: [
+          {
+            topic: 'Build Once, Promote Artifact',
+            question: 'A deployment pipeline compiles source code in the Commit stage, runs unit tests, and then checks out the source code again in the Staging and Production stages to recompile fresh binaries with environment-specific flags baked in. Why does this violate core deployment pipeline architecture?',
+            options: [
+              'Recompiling in later stages slows down the initial developer commit notification.',
+              'Rebuilding creates brand-new binaries that were never tested in earlier stages, allowing subtle compiler, dependency, or environment differences to invalidate prior test evidence.',
+              'Artifact repositories can only store plain-text source files rather than compiled packages.',
+              'Environment-specific settings should always be hardcoded inside source files before compilation.'
+            ],
+            correct: 1,
+            explanation: 'The "build your binaries once" principle dictates compiling and packaging a single release candidate in the commit stage, storing it in an artifact repository (with checksums/metadata), and promoting that exact immutable binary through all subsequent test, staging, and production stages while injecting configuration externally.'
+          },
+          {
+            topic: 'Product-Oriented vs. Task-Oriented Builds',
+            question: 'A large C++ embedded systems project takes 45 minutes for a clean compile. When a developer modifies a single `.cpp` implementation file (without altering any shared `.h` header files), a product-oriented build tool like Make recompiles only that one object file and relinks the executable in 15 seconds. How does the build tool know it can skip the other 200 files?',
+            options: [
+              'It randomly samples 10% of the codebase to optimize developer feedback speed.',
+              'It tracks dependency graphs and compares file timestamps of target outputs against their declared prerequisites, rebuilding only targets whose inputs are newer.',
+              'It disables compiler optimization flags whenever fewer than five files are edited.',
+              'It executes stateless named tasks that ignore previous build outputs on disk.'
+            ],
+            correct: 1,
+            explanation: 'Product-oriented build tools model files as targets derived from prerequisites. By inspecting timestamps and dependency trees, they perform incremental builds—recompiling only artifacts affected by modified inputs, whereas stateless task-oriented runners execute every configured step blindly unless external caching is added.'
+          },
+          {
+            topic: 'Dependency Reproducibility',
+            question: 'Six months after releasing v1.4 of a Python analytics service, a team checks out the exact release Git tag to patch an urgent bug. When they rebuild, the test suite crashes with an incompatible API error inside a third-party data library, even though none of their own source code changed. Their dependency file listed package names without exact version numbers or a lock file. What happened?',
+            options: [
+              'Git failed to restore the historical commit hash properly.',
+              'Unpinned dependencies resolved to newer upstream releases with breaking changes, producing a different dependency graph from the same source code.',
+              'The SHA-256 checksum of the source files degraded over six months.',
+              'The build backend automatically rewrote their unit tests to use newer syntax.'
+            ],
+            correct: 1,
+            explanation: 'Identical source code can yield completely different runtime behavior if dependencies float to "latest" or unpinned versions. Pinning exact versions, committing lock files, and using internal artifact mirrors ensure deterministic, repeatable builds over time.'
+          },
+          {
+            topic: 'Secrets Management',
+            question: 'While reviewing a pull request, you notice a developer added a `.env` file containing live database passwords and cloud API keys to make automated deployment easier, alongside a `.env.example` template with placeholder values. What is the appropriate configuration management action?',
+            options: [
+              'Approve the commit because `.env` files are encrypted automatically by version control.',
+              'Reject the commit, keep `.env.example` in Git to document required variable names, inject real secrets at runtime via a dedicated secret store, and immediately rotate the exposed credentials.',
+              'Move the credentials into a YAML workflow file so only CI runners can read them.',
+              'Rename `.env` to `config.ini` so static analyzers do not flag it as an environment file.'
+            ],
+            correct: 1,
+            explanation: 'Plaintext secrets must never be committed to source control—even briefly, as Git history preserves them. Commit template files (like `.env.example`) to document structure, store actual credentials in a secure secret manager with scoped access, and rotate any credential that touches a repository.'
+          },
+          {
+            topic: 'Configuration Drift',
+            question: 'An e-commerce checkout service passes all automated tests in Staging, but experiences frequent connection timeouts in Production. Investigation reveals that six months ago, an engineer manually SSH’d into a production server to lower a socket timeout setting during an incident and never documented it. What phenomenon is this, and how should it be prevented?',
+            options: [
+              'Cyclomatic complexity; prevent it by splitting large functions into smaller modules.',
+              'Configuration drift; prevent it by treating infrastructure and configuration as version-controlled code and prohibiting undocumented manual edits on live servers.',
+              'Efferent coupling; prevent it by introducing test doubles in the commit stage.',
+              'False-positive linting; prevent it by disabling static analysis rules on configuration files.'
+            ],
+            correct: 1,
+            explanation: 'Configuration drift occurs when live environments diverge from known baselines through ad-hoc manual edits, creating unique "snowflake" servers. Version-controlling all configuration and provisioning environments automatically from code eliminates hidden drift.'
+          },
+          {
+            topic: 'Zero-Downtime Database Migrations',
+            question: 'A live banking application with zero-downtime requirements needs to rename a database column from `acct_num` to `account_number`. During deployment, instances running the old application version and instances running the new version will briefly overlap in production. Which migration sequence prevents breaking active users?',
+            options: [
+              'Run `ALTER TABLE RENAME COLUMN` first, then deploy the new application binary.',
+              'Deploy the new application binary first, then drop the old column and create the new column.',
+              'Expand the schema by adding `account_number` alongside `acct_num`, backfill/dual-write data, deploy the new app version reading the new column, and clean up `acct_num` only after old app instances are retired.',
+              'Take the database offline for four hours during peak traffic to guarantee ACID consistency.'
+            ],
+            correct: 2,
+            explanation: 'The Expand-Contract (parallel change) pattern maintains backward and forward compatibility while old and new application versions coexist. Additive expansion and data backfilling happen first; destructive cleanup occurs only after all old code has been decommissioned.'
+          },
+          {
+            topic: 'Idempotent Deployment Scripts',
+            question: 'A deployment script creates a required message queue, appends a configuration line to a system file, and starts a background worker. Halfway through a run, a transient network blip causes the script to abort. When an operator re-runs the script, it fails because the queue already exists and duplicates the configuration line. What property is this deployment script lacking?',
+            options: [
+              'Cyclomatic modularity.',
+              'Idempotency — the ability to be executed repeatedly without corrupting state or duplicating resources.',
+              'Mutable server patching.',
+              'Exploratory test coverage.'
+            ],
+            correct: 1,
+            explanation: 'Idempotent deployment automation checks the current state before making changes so that running the script once or ten times yields the exact same valid end state—essential for safe retries and disaster recovery.'
+          },
+          {
+            topic: 'Artifact Integrity & Traceability',
+            question: 'In a multi-job CI/CD workflow, Job 1 builds a Python wheel package (`.whl`), records the Git commit SHA, generates a SHA-256 checksum file, and uploads both to the artifact store. Job 2 downloads the artifact to run acceptance tests. Why does Job 2 verify the SHA-256 checksum before installing the wheel?',
+            options: [
+              'To recompile the C extensions inside the wheel for the acceptance runner’s CPU.',
+              'To prove cryptographic integrity and guarantee that the exact, unaltered binary produced in the commit stage is what is being tested.',
+              'To automatically publish the package to the public PyPI registry.',
+              'To measure the cyclomatic complexity of the packaged modules.'
+            ],
+            correct: 1,
+            explanation: 'Verifying cryptographic hashes (SHA-256) and tagging artifacts with the source commit SHA establishes end-to-end provenance and ensures no tampering, corruption, or accidental substitution occurred between pipeline stages.'
+          },
+          {
+            topic: 'Clean Environment Packaging Verification',
+            question: 'A developer verifies their newly packaged Python CLI tool by running its test suite inside their active development repository directory, where all tests pass. However, when operations installs the built `.whl` package on a clean production server, the CLI crashes immediately with `ModuleNotFoundError`. Why did local testing miss this?',
+            options: [
+              'Python wheels cannot contain command-line entry points.',
+              'Testing inside the source tree imported local working-directory files directly rather than installing and exercising the built wheel inside an isolated clean virtual environment.',
+              'The `twine check` command stripped out non-standard library imports.',
+              'Unit tests must always be bundled inside production wheel distributions.'
+            ],
+            correct: 1,
+            explanation: 'Running tests directly inside the source checkout can accidentally resolve imports from the local filesystem even when packaging metadata omits a subpackage. Installing the built distribution artifact into a fresh, isolated virtual environment outside the source directory verifies that the packaged artifact itself is complete.'
+          },
+          {
+            topic: 'Pre-Deployment Environment Smoke Tests',
+            question: 'Before deploying a new release binary onto a newly provisioned staging cluster, an automated pipeline script checks that the host runtime version matches expectations, verifies DNS and TLS certificates, confirms database connectivity with test credentials, and checks that required message queues exist. What is the purpose of this pre-deployment smoke test?',
+            options: [
+              'To measure maximum requests per second under peak Black Friday load.',
+              'To validate that the underlying infrastructure and middleware layers are properly configured before introducing application changes, isolating environmental faults early.',
+              'To replace post-deployment functional acceptance testing.',
+              'To generate static code-duplication metrics for the operations team.'
+            ],
+            correct: 1,
+            explanation: 'Validating environment layers (OS, network, firewall, database, queues) before deploying application binaries separates infrastructure misconfigurations from application defects, speeding up diagnosis if something fails.'
+          }
+        ]
+      },
+      {
+        id: 'quiz-3',
+        trackLabel: 'Variation 03 • Static Analysis, NFRs & Release',
+        title: 'Static Analysis, Capacity Testing & Release Ops',
+        badgeName: 'Release Commander',
+        badgeIcon: 'fa-shield-halved',
+        accent: 'emerald',
+        difficulty: 'Production Readiness',
+        description: 'Advanced scenarios covering static code analysis, Quality Profiles vs. Quality Gates, NFR capacity/longevity/throughput testing, Blue-Green vs. Canary releases, and rollback safety.',
+        questions: [
+          {
+            topic: 'Quality Profiles vs. Quality Gates',
+            question: 'A development team integrates static code analysis into their CI pipeline. The tech lead wants to customize which coding standards and bug detection rules apply to their Python microservice, while the release manager wants to enforce a policy that blocks deployment if new-code test coverage drops below 80% or any new blocker issues appear. Which two controls correspond to these needs?',
+            options: [
+              'Quality Gate for selecting language rules; Quality Profile for enforcing pass/fail release conditions.',
+              'Quality Profile for selecting which static-analysis rules apply to the language; Quality Gate for evaluating post-analysis metrics against pass/fail release thresholds.',
+              'Security Hotspot for test coverage thresholds; Reliability Rating for language rule selection.',
+              'SonarScanner CLI for defining release policy; Artifact Repository for executing unit tests.'
+            ],
+            correct: 1,
+            explanation: 'A Quality Profile defines the set of static-analysis rules applied to a language during scanning, whereas a Quality Gate defines the boolean pass/fail conditions (thresholds on bugs, vulnerabilities, coverage, duplication) evaluated after analysis to govern release readiness.'
+          },
+          {
+            topic: 'Static Analysis Boundaries',
+            question: 'A project passes its static code analysis Quality Gate with zero reliability bugs, zero vulnerabilities, and an "A" maintainability rating. A team member argues that running automated unit and functional tests is therefore redundant. Why is this reasoning flawed?',
+            options: [
+              'Static analyzers only inspect compiled machine code and ignore source syntax.',
+              'Static analysis inspects source structure without executing the program; it cannot prove functional business correctness, catch runtime logic/state errors, or generate test coverage on its own.',
+              'Quality Gates automatically delete failing unit tests during the scan phase.',
+              'Static analysis tools require live production traffic to detect code duplication.'
+            ],
+            correct: 1,
+            explanation: 'Static analysis performs automated source inspection to catch potential defects, complexity, and security flaws, but it does not execute the code or verify that requirements work at runtime. Furthermore, coverage reports must be generated externally by test runners and imported.'
+          },
+          {
+            topic: 'Security Hotspots vs. Vulnerabilities',
+            question: 'During a static analysis scan, the dashboard flags a piece of code using a weak cryptographic hash function for generating cache keys as a "Security Hotspot" rather than a confirmed "Vulnerability." What action does this category require?',
+            options: [
+              'Ignore it permanently because hotspots never pose real security risks.',
+              'Human security review to inspect the surrounding context and determine whether the sensitive code is safe as used or requires remediation.',
+              'Immediate deletion of the file without developer inspection.',
+              'Re-running the scanner with bootstrap checks disabled.'
+            ],
+            correct: 1,
+            explanation: 'Security Hotspots highlight security-sensitive code constructs where context determines risk. Unlike clear vulnerabilities that definitely require a fix, hotspots require a developer or security reviewer to audit the usage and mark it safe or fix it.'
+          },
+          {
+            topic: 'Measurable Non-Functional Requirements',
+            question: 'A product specification states: "The search API must respond as fast as possible and handle high user traffic reliably." Why is this non-functional requirement (NFR) unsuitable for an automated deployment pipeline, and how should it be revised?',
+            options: [
+              'NFRs cannot be tested in automated pipelines; they should be removed from project plans.',
+              'Vague terms like "as fast as possible" have no pass/fail threshold; it must be quantified (e.g., "95% of search queries must complete within 300ms under 500 concurrent users").',
+              'Response time is purely a functional requirement that can be verified without compiling the code.',
+              'High traffic should be defined as "zero errors on a single developer laptop."'
+            ],
+            correct: 1,
+            explanation: 'Testable NFRs require explicit, measurable thresholds and operating conditions. Without concrete numbers (latency percentiles, concurrent users, throughput), automated capacity gates cannot objectively pass or fail a build.'
+          },
+          {
+            topic: 'Longevity vs. Load vs. Scalability Testing',
+            question: 'A streaming video backend handles peak evening traffic spikes smoothly during 30-minute stress runs, yet after running continuously in production for five days, worker nodes crash with Out-Of-Memory errors due to unclosed file descriptors and creeping heap allocation. Which type of capacity testing specifically targets this class of defect?',
+            options: [
+              'Longevity (soak) testing, which runs the system under sustained load over an extended period to uncover memory leaks, resource exhaustion, and stability degradation.',
+              'Unit testing with mock objects in the commit stage.',
+              'Static code duplication scanning.',
+              'Pre-deployment DNS smoke testing.'
+            ],
+            correct: 0,
+            explanation: 'Longevity (soak) testing exercises the system over prolonged durations to expose slow memory leaks, connection pool exhaustion, and disk/log buildup that short-burst load or throughput tests miss.'
+          },
+          {
+            topic: 'Capacity Testing Injection Points',
+            question: 'Simulating 25,000 concurrent users via full headless web browsers is prohibitively expensive and brittle due to frequent UI layout tweaks. However, the team still needs repeatable automated capacity tests in their pipeline. What architectural approach solves this cleanly?',
+            options: [
+              'Skip capacity testing until real customers report slowdowns in production.',
+              'Inject recorded/templated load directly against the public service API layer, bypassing client-side browser rendering overhead while stressing backend tiers realistically.',
+              'Run capacity tests exclusively against mocked in-memory functions with zero network calls.',
+              'Double the number of unit tests in the commit stage.'
+            ],
+            correct: 1,
+            explanation: 'Targeting the public API or lower-level service endpoints with recorded interaction templates avoids the cost and fragility of simulating thousands of full browser clients while accurately measuring backend throughput and latency.'
+          },
+          {
+            topic: 'Blue-Green Deployment Tradeoffs',
+            question: 'A financial trading platform maintains two identical full-scale production environments ("Blue" and "Green"). Version 2.0 is deployed and smoke-tested on the idle Green environment while users actively use Blue. At cutover, the load balancer switches all traffic to Green, enabling instant rollback to Blue if an anomaly appears. What is a primary operational challenge and cost of this strategy?',
+            options: [
+              'It requires taking the application completely offline for several hours during the router switch.',
+              'It requires provisioning double the production infrastructure capacity and carefully managing shared database state/migrations during the transition.',
+              'It prevents running automated smoke tests before users hit the new version.',
+              'It only works for static HTML websites without backend databases.'
+            ],
+            correct: 1,
+            explanation: 'Blue-Green deployments provide near-zero downtime and rapid rollback, but maintaining two full production slices increases infrastructure cost, and database schemas/transactions must be handled carefully (e.g., snapshots, brief read-only windows, or backward-compatible migrations).'
+          },
+          {
+            topic: 'Canary Releasing Strategy',
+            question: 'A social media platform rolls out a redesigned recommendation engine to just 2% of active users in a specific region while 98% remain on the proven version. Telemetry monitors error rates, CPU usage, and user engagement before gradually ramping traffic to 10%, 50%, and 100%. What release pattern is being used?',
+            options: [
+              'Big-Bang Offline Cutover.',
+              'Canary Releasing, which limits blast radius by exposing a small subset of real users to the new version and validating behavior/capacity before full rollout.',
+              'Task-Oriented Incremental Compilation.',
+              'Regressive Manual Patching.'
+            ],
+            correct: 1,
+            explanation: 'Canary releasing routes a small fraction of live production traffic to the new release candidate first, allowing teams to validate real-world stability, performance, and A/B metrics with minimal user impact before scaling up.'
+          },
+          {
+            topic: 'Essential Release & Recovery Readiness',
+            question: 'During a high-pressure emergency outage at 2:00 AM, an operations engineer suggests logging directly into the production server to manually edit a config file and delete old log/binary directories to save disk space. Based on mature release engineering principles, what is the safest course of action?',
+            options: [
+              'Edit production directly and delete old files immediately so the site recovers faster.',
+              'Follow the standard version-controlled pipeline even in emergencies, move/archive old files rather than deleting them, and ensure verified backups and rollback steps are ready.',
+              'Disable monitoring alerts until morning so the team can focus without distractions.',
+              'Skip smoke tests after the emergency patch to save three minutes.'
+            ],
+            correct: 1,
+            explanation: 'Bypassing the pipeline during emergencies introduces undocumented drift that often worsens outages. Mature release discipline requires following the automated process even under pressure, moving rather than deleting old artifacts, and relying on tested backups and rollback procedures.'
+          },
+          {
+            topic: 'NFR Architectural Tradeoffs',
+            question: 'A healthcare portal adds multi-layered payload encryption, strict per-request token re-validation, and comprehensive audit logging to satisfy stringent security non-functional requirements. Following deployment, user complaints rise because page load times increased from 400ms to 2.8 seconds. What fundamental NFR principle does this illustrate?',
+            options: [
+              'Security and performance are completely independent and never influence each other.',
+              'Non-functional requirements often interact and conflict (e.g., heightened security or flexibility can degrade latency/usability), requiring explicit architectural balancing and early measurement.',
+              'Adding more unit tests will automatically eliminate cryptographic latency.',
+              'Usability goals should always be ignored when security rules are applied.'
+            ],
+            correct: 1,
+            explanation: 'NFRs frequently pull architecture in competing directions—maximizing security or configurability often adds computational or UX friction. Measuring baselines early and defining explicit thresholds helps teams balance competing system qualities.'
+          }
+        ]
+      }
+    ];
+
+    /* ========================================================================
+       3. STATE MANAGEMENT & PERSISTENCE
+       ======================================================================== */
+    const STORAGE_KEY = 'sq3_arena_state_v1';
+
+    let appState = {
+      xp: 0,
+      bestScores: {},     // e.g. { 'quiz-1': 9, 'quiz-2': 7 }
+      unlockedBadges: []  // e.g. ['quiz-1']
+    };
+
+    let currentSession = {
+      quizId: null,
+      quizObj: null,
+      currentIndex: 0,
+      answers: [] // array of selected option indices (null if unanswered)
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            xp: parsed.xp || 0,
+            bestScores: parsed.bestScores || {},
+            unlockedBadges: parsed.unlockedBadges || []
+          };
+        }
+      } catch (e) {
+        console.warn('Could not load saved progress:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save progress:', e);
+      }
+    }
+
+    /* ========================================================================
+       4. RANK & GAMIFICATION TELEMETRY
+       ======================================================================== */
+    const RANKS = [
+      { minXp: 0, title: 'Junior Builder', icon: 'fa-helmet-safety', nextXp: 250 },
+      { minXp: 250, title: 'CI Integrator', icon: 'fa-gears', nextXp: 600 },
+      { minXp: 600, title: 'Pipeline Architect', icon: 'fa-diagram-project', nextXp: 1000 },
+      { minXp: 1000, title: 'Release Commander', icon: 'fa-crown', nextXp: 1500 }
+    ];
+
+    function updateTelemetryUI() {
+      document.getElementById('xp-count').textContent = appState.xp;
+      document.getElementById('xp-count-mobile').textContent = appState.xp;
+
+      let currentRank = RANKS[0];
+      for (const r of RANKS) {
+        if (appState.xp >= r.minXp) {
+          currentRank = r;
+        }
+      }
+
+      document.getElementById('rank-label').textContent = currentRank.title;
+      document.getElementById('rank-icon').className = `fa-solid ${currentRank.icon}`;
+
+      const progressPct = Math.min(
+        100,
+        Math.max(6, Math.round(((appState.xp - currentRank.minXp) / (currentRank.nextXp - currentRank.minXp)) * 100))
+      );
+      document.getElementById('xp-bar').style.width = `${progressPct}%`;
+
+      renderBadgeRack();
+    }
+
+    function renderBadgeRack() {
+      const rack = document.getElementById('badge-rack');
+      rack.innerHTML = '';
+
+      QUIZ_DATA.forEach((quiz) => {
+        const unlocked = appState.unlockedBadges.includes(quiz.id);
+        const badgeEl = document.createElement('div');
+        badgeEl.className = unlocked
+          ? 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold shadow-xs'
+          : 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-semibold';
+
+        badgeEl.innerHTML = `
+          <i class="fa-solid ${quiz.badgeIcon} ${unlocked ? 'text-amber-500' : 'text-slate-400'}"></i>
+          <span>${quiz.badgeName}</span>
+          ${unlocked ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : '<i class="fa-solid fa-lock text-[10px]"></i>'}
+        `;
+        rack.appendChild(badgeEl);
+      });
+    }
+
+    /* ========================================================================
+       5. HUB VIEW RENDERING
+       ======================================================================== */
+    function renderHub() {
+      const grid = document.getElementById('quiz-cards-grid');
+      grid.innerHTML = '';
+
+      const colorMap = {
+        indigo: {
+          tagBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          iconBg: 'bg-indigo-600 text-white',
+          btnClass: 'btn-3d-indigo',
+          borderHover: 'hover:border-indigo-300'
+        },
+        sky: {
+          tagBg: 'bg-sky-50 text-sky-700 border-sky-200',
+          iconBg: 'bg-sky-600 text-white',
+          btnClass: 'btn-3d-indigo',
+          borderHover: 'hover:border-sky-300'
+        },
+        emerald: {
+          tagBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          iconBg: 'bg-emerald-600 text-white',
+          btnClass: 'btn-3d-emerald',
+          borderHover: 'hover:border-emerald-300'
+        }
+      };
+
+      QUIZ_DATA.forEach((quiz, idx) => {
+        const theme = colorMap[quiz.accent] || colorMap.indigo;
+        const best = appState.bestScores[quiz.id];
+        const hasBest = typeof best === 'number';
+        const isMastered = hasBest && best >= 8;
+
+        const cardWrapper = document.createElement('div');
+        cardWrapper.className = 'hub-card-perspective flex';
+
+        cardWrapper.innerHTML = `
+          <div class="hub-card-3d bg-white border-2 border-slate-200 ${theme.borderHover} rounded-3xl p-6 flex flex-col justify-between w-full">
+            <div>
+              <!-- Header row -->
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl ${theme.iconBg} flex items-center justify-center text-xl shadow-md">
+                  <i class="fa-solid ${quiz.badgeIcon}"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg border text-xs font-bold ${theme.tagBg}">
+                  ${quiz.difficulty}
+                </span>
+              </div>
+
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                ${quiz.trackLabel}
+              </span>
+              <h3 class="text-xl font-extrabold text-slate-900 leading-snug mb-2.5">
+                ${quiz.title}
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                ${quiz.description}
+              </p>
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+              <!-- Score / Status Pill -->
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-500"><i class="fa-solid fa-list-check mr-1.5 text-slate-400"></i>10 Scenarios</span>
+                ${
+                  hasBest
+                    ? `<span class="${isMastered ? 'text-emerald-600' : 'text-indigo-600'} font-mono">
+                         Best: ${best}/10 (${best * 10}%) ${isMastered ? '★' : ''}
+                       </span>`
+                    : `<span class="text-slate-400">Not Attempted</span>`
+                }
+              </div>
+
+              <!-- 3D Launch Button -->
+              <button onclick="startQuiz('${quiz.id}')"
+                class="btn-3d ${theme.btnClass} w-full rounded-2xl py-3.5 px-5 text-sm font-extrabold gap-2">
+                <span>${hasBest ? 'Practice Variation ' + (idx + 1) : 'Start Quiz ' + (idx + 1)}</span>
+                <i class="fa-solid fa-play text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(cardWrapper);
+      });
+    }
+
+    /* ========================================================================
+       6. VIEW SWITCHING & QUIZ ENGINE
+       ======================================================================== */
+    function switchView(viewName) {
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+
+      const headerHubBtn = document.getElementById('header-hub-btn');
+
+      if (viewName === 'hub') {
+        document.getElementById('view-hub').classList.remove('hidden');
+        headerHubBtn.classList.add('hidden');
+        headerHubBtn.classList.remove('inline-flex');
+        renderHub();
+      } else if (viewName === 'quiz') {
+        document.getElementById('view-quiz').classList.remove('hidden');
+        headerHubBtn.classList.remove('hidden');
+        headerHubBtn.classList.add('inline-flex');
+      } else if (viewName === 'results') {
+        document.getElementById('view-results').classList.remove('hidden');
+        headerHubBtn.classList.remove('hidden');
+        headerHubBtn.classList.add('inline-flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      sfx.click();
+      switchView('hub');
+    }
+
+    function startQuiz(quizId) {
+      sfx.click();
+      const quizObj = QUIZ_DATA.find((q) => q.id === quizId);
+      if (!quizObj) return;
+
+      currentSession = {
+        quizId: quizObj.id,
+        quizObj: quizObj,
+        currentIndex: 0,
+        answers: new Array(quizObj.questions.length).fill(null)
+      };
+
+      document.getElementById('quiz-track-badge').textContent = quizObj.trackLabel;
+      document.getElementById('quiz-active-title').textContent = quizObj.title;
+
+      switchView('quiz');
+      renderQuestion();
+    }
+
+    function retryCurrentQuiz() {
+      if (currentSession.quizId) {
+        startQuiz(currentSession.quizId);
+      }
+    }
+
+    function renderQuestion() {
+      const { quizObj, currentIndex, answers } = currentSession;
+      const total = quizObj.questions.length;
+      const q = quizObj.questions[currentIndex];
+
+      // Update counters & progress bar
+      const answeredTotal = answers.filter((a) => a !== null).length;
+      document.getElementById('answered-count').textContent = answeredTotal;
+      document.getElementById('current-q-num').textContent = currentIndex + 1;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      // Render Question Navigator Dots
+      const navDots = document.getElementById('question-nav-dots');
+      navDots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const isCurrent = i === currentIndex;
+        const isAnswered = answers[i] !== null;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.textContent = i + 1;
+        dot.onclick = () => {
+          sfx.nav();
+          currentSession.currentIndex = i;
+          renderQuestion();
+        };
+
+        let dotClass = 'w-7 h-7 rounded-lg text-xs font-bold font-mono transition-all ';
+        if (isCurrent) {
+          dotClass += 'bg-indigo-600 text-white ring-2 ring-indigo-300 scale-110';
+        } else if (isAnswered) {
+          dotClass += 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200';
+        } else {
+          dotClass += 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200';
+        }
+        dot.className = dotClass;
+        navDots.appendChild(dot);
+      }
+
+      // Animate card refresh
+      const card = document.getElementById('question-card-container');
+      card.classList.remove('animate-slide-up');
+      void card.offsetWidth; // trigger reflow
+      card.classList.add('animate-slide-up');
+
+      document.getElementById('question-topic-tag').textContent = q.topic;
+      document.getElementById('question-text').textContent = q.question;
+
+      // Render 4 3D Options
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = answers[currentIndex] === optIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-3d w-full text-left rounded-2xl p-4 sm:p-5 flex items-start gap-4 ${isSelected ? 'selected' : ''}`;
+        btn.onclick = () => selectOption(optIdx);
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 shrink-0 rounded-xl flex items-center justify-center text-sm font-extrabold font-mono transition-colors ${
+            isSelected
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 border border-slate-200'
+          }">
+            ${letters[optIdx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug pt-0.5">
+            ${optText}
+          </span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Update Prev / Next / Submit button visibility
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const submitBtn = document.getElementById('submit-quiz-btn');
+
+      prevBtn.disabled = currentIndex === 0;
+
+      if (currentIndex === total - 1) {
+        nextBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+        // Keep Submit visible if all answered, otherwise show at end or allow early submit
+        if (answeredTotal === total) {
+          submitBtn.classList.remove('hidden');
+        } else {
+          submitBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectOption(optIdx) {
+      sfx.select();
+      currentSession.answers[currentSession.currentIndex] = optIdx;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentSession.currentIndex > 0) {
+        sfx.nav();
+        currentSession.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentSession.currentIndex < currentSession.quizObj.questions.length - 1) {
+        sfx.nav();
+        currentSession.currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    /* ========================================================================
+       7. MODAL & SUBMISSION EVALUATION
+       ======================================================================== */
+    function attemptSubmitQuiz() {
+      const unanswered = currentSession.answers.filter((a) => a === null).length;
+      if (unanswered > 0) {
+        sfx.warn();
+        document.getElementById('modal-icon').className = 'fa-solid fa-triangle-exclamation';
+        document.getElementById('modal-title').textContent = `${unanswered} Question${unanswered > 1 ? 's' : ''} Unanswered`;
+        document.getElementById('modal-message').textContent =
+          `You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Unanswered items will be scored as incorrect. Would you like to submit now?`;
+
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+        confirmBtn.textContent = 'Submit Anyway';
+        confirmBtn.onclick = () => {
+          closeModal();
+          finalizeAndGradeQuiz();
+        };
+        document.getElementById('custom-modal').classList.remove('hidden');
+      } else {
+        finalizeAndGradeQuiz();
+      }
+    }
+
+    function closeModal() {
+      sfx.click();
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function resetProgressModal() {
+      sfx.warn();
+      document.getElementById('modal-icon').className = 'fa-solid fa-rotate-left';
+      document.getElementById('modal-title').textContent = 'Reset All Progress?';
+      document.getElementById('modal-message').textContent =
+        'This will clear your earned XP, Engineer Rank, best scores, and unlocked badges across all three quiz variations.';
+
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.textContent = 'Reset Progress';
+      confirmBtn.onclick = () => {
+        appState = { xp: 0, bestScores: {}, unlockedBadges: [] };
+        saveState();
+        updateTelemetryUI();
+        renderHub();
+        closeModal();
+      };
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function finalizeAndGradeQuiz() {
+      const { quizObj, answers } = currentSession;
+      const total = quizObj.questions.length;
+      let correctCount = 0;
+
+      quizObj.questions.forEach((q, idx) => {
+        if (answers[idx] === q.correct) {
+          correctCount++;
+        }
+      });
+
+      const pct = Math.round((correctCount / total) * 100);
+      const xpEarned = correctCount * 30 + (pct >= 80 ? 100 : 0);
+
+      // Update persistent state
+      appState.xp += xpEarned;
+      const prevBest = appState.bestScores[quizObj.id] || 0;
+      if (correctCount > prevBest) {
+        appState.bestScores[quizObj.id] = correctCount;
+      }
+      if (pct >= 70 && !appState.unlockedBadges.includes(quizObj.id)) {
+        appState.unlockedBadges.push(quizObj.id);
+      }
+      saveState();
+      updateTelemetryUI();
+
+      // Update Results Hero
+      document.getElementById('result-score-fraction').textContent = `${correctCount}/${total}`;
+      document.getElementById('result-percentage').textContent = `${pct}%`;
+      document.getElementById('result-xp-earned').textContent = `+${xpEarned}`;
+
+      const medal = document.getElementById('result-medal');
+      const tierTag = document.getElementById('result-tier-tag');
+      const headline = document.getElementById('result-headline');
+      const subtext = document.getElementById('result-subtext');
+
+      if (pct >= 80) {
+        sfx.fanfare();
+        launchConfetti();
+        medal.className = 'w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-4xl shadow-lg mb-2';
+        medal.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+        tierTag.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800';
+        tierTag.textContent = `${quizObj.badgeName} Badge Unlocked!`;
+        headline.textContent = 'Outstanding Engineering Judgment!';
+        subtext.textContent = 'You mastered these build and release scenarios. Inspect the breakdown below to lock in every concept.';
+      } else if (pct >= 60) {
+        sfx.complete();
+        medal.className = 'w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white flex items-center justify-center text-4xl shadow-lg mb-2';
+        medal.innerHTML = '<i class="fa-solid fa-award"></i>';
+        tierTag.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800';
+        tierTag.textContent = 'Solid Pipeline Foundation';
+        headline.textContent = 'Good Progress — Review & Refine!';
+        subtext.textContent = 'You have a solid grasp of core practices. Review the highlighted explanations below to close the remaining gaps.';
+      } else {
+        sfx.complete();
+        medal.className = 'w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 text-white flex items-center justify-center text-4xl shadow-lg mb-2';
+        medal.innerHTML = '<i class="fa-solid fa-wrench"></i>';
+        tierTag.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-slate-200 text-slate-700';
+        tierTag.textContent = 'Diagnostic Run Complete';
+        headline.textContent = 'Build Failed — Time to Debug & Retake!';
+        subtext.textContent = 'Every broken build is a fast feedback opportunity. Study the detailed rationales below and run the pipeline again.';
+      }
+
+      renderReviewBreakdown();
+      switchView('results');
+    }
+
+    function renderReviewBreakdown() {
+      const { quizObj, answers } = currentSession;
+      const list = document.getElementById('review-list');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      quizObj.questions.forEach((q, idx) => {
+        const userChoice = answers[idx];
+        const isCorrect = userChoice === q.correct;
+
+        const card = document.createElement('div');
+        card.className = `bg-white border-2 ${
+          isCorrect ? 'border-emerald-200' : 'border-rose-200'
+        } rounded-3xl p-5 sm:p-6 shadow-xs`;
+
+        let optionsHtml = '';
+        q.options.forEach((optText, optIdx) => {
+          const isThisCorrect = optIdx === q.correct;
+          const isThisUserPick = optIdx === userChoice;
+
+          let rowStyle = 'border-slate-200 bg-slate-50/60 text-slate-600';
+          let badgeHtml = '';
+
+          if (isThisCorrect) {
+            rowStyle = 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold';
+            badgeHtml = `<span class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg">
+              <i class="fa-solid fa-check"></i> Correct Answer
+            </span>`;
+          } else if (isThisUserPick && !isThisCorrect) {
+            rowStyle = 'border-rose-400 bg-rose-50 text-rose-950 font-semibold';
+            badgeHtml = `<span class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg">
+              <i class="fa-solid fa-xmark"></i> Your Choice
+            </span>`;
+          }
+
+          optionsHtml += `
+            <div class="border ${rowStyle} rounded-xl p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 text-sm">
+              <span class="w-6 h-6 shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-xs font-extrabold font-mono text-slate-700">
+                ${letters[optIdx]}
+              </span>
+              <span class="flex-1">${optText}</span>
+              ${badgeHtml}
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold font-mono ${
+                isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+              }">
+                Q${idx + 1} • ${isCorrect ? 'PASSED' : 'NEEDS REVIEW'}
+              </span>
+              <span class="text-xs font-bold text-slate-400">${q.topic}</span>
+            </div>
+            ${
+              userChoice === null
+                ? '<span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">Skipped</span>'
+                : ''
+            }
+          </div>
+
+          <p class="text-base font-bold text-slate-900 leading-snug mb-4">${q.question}</p>
+
+          <div class="space-y-2 mb-4">
+            ${optionsHtml}
+          </div>
+
+          <!-- Conceptual Explanation Callout -->
+          <div class="bg-indigo-50/80 border border-indigo-200/80 rounded-2xl p-4 text-sm text-slate-700 leading-relaxed">
+            <div class="font-extrabold text-indigo-900 text-xs uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i>
+              <span>Engineering Rationale</span>
+            </div>
+            <p>${q.explanation}</p>
+          </div>
+        `;
+
+        list.appendChild(card);
+      });
+    }
+
+    /* ========================================================================
+       8. LIGHTWEIGHT CANVAS CONFETTI CELEBRATION
+       ======================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 160) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    /* ========================================================================
+       9. INITIALIZATION ON WINDOW LOAD
+       ======================================================================== */
+    window.onload = function () {
+      loadState();
+      updateTelemetryUI();
+      renderHub();
+    };
+  </script>
+</body>
+</html>
